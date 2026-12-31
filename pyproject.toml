@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+pythonpath = ["analysis", "dashboard", "powerbi"]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 120

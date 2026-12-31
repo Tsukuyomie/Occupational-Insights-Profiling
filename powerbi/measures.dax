@@ -1,0 +1,42 @@
+// Add each one with Modeling > New measure. Tables: Survey, Satisfaction.
+// KEEPFILTERS adds a condition without cancelling the reader's own slicer choices.
+
+People = COUNTROWS ( Survey )
+
+Working people = CALCULATE ( [People], KEEPFILTERS ( Survey[is_working] = "Yes" ) )
+
+Average pay all = CALCULATE ( AVERAGE ( Survey[pay_usd] ), KEEPFILTERS ( Survey[is_working] = "Yes" ) )
+
+// Blank for fewer than 10 people, so one salary can't look like a trend.
+Average pay = IF ( [Working people] >= 10, [Average pay all] )
+
+// 95% range for the average, for error bars.
+Pay margin =
+VAR Spread = CALCULATE ( STDEV.S ( Survey[pay_usd] ), KEEPFILTERS ( Survey[is_working] = "Yes" ) )
+RETURN IF ( [Working people] >= 10, T.INV.2T ( 0.05, [Working people] - 1 ) * DIVIDE ( Spread, SQRT ( [Working people] ) ) )
+
+Pay low = [Average pay] - [Pay margin]
+
+Pay high = [Average pay] + [Pay margin]
+
+// The pay range of the person in the middle: safer than an average, because pay was given in ranges.
+Middle pay range =
+VAR MiddleBand = CALCULATE ( MEDIAN ( Survey[pay_band_order] ), KEEPFILTERS ( Survey[is_working] = "Yes" ) )
+RETURN CALCULATE ( MAX ( Survey[pay_band] ), REMOVEFILTERS ( Survey ), Survey[pay_band_order] = INT ( MiddleBand ) )
+
+Pay compared with US =
+VAR UsPay = CALCULATE ( [Average pay all], REMOVEFILTERS ( Survey[country], Survey[country_group] ), Survey[country_group] = "United States" )
+RETURN DIVIDE ( [Average pay], UsPay )
+
+Switched career % = DIVIDE ( CALCULATE ( [People], KEEPFILTERS ( Survey[switched_career] = "Yes" ) ), [People] )
+
+Found it hard % = DIVIDE ( CALCULATE ( [People], KEEPFILTERS ( Survey[difficulty_order] >= 4 ) ), [People] )
+
+Average score = CALCULATE ( AVERAGE ( Satisfaction[score] ), KEEPFILTERS ( Survey[is_working] = "Yes" ) )
+
+// Share of working people who chose each priority.
+Priority % = DIVIDE ( [Working people], CALCULATE ( [Working people], ALLSELECTED ( Survey[top_priority] ) ) )
+
+Selection note =
+FORMAT ( [Working people], "#,0" ) & " working people selected"
+    & IF ( [Working people] < 10, ". Too few to show an average.", "" )
