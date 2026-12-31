@@ -39,7 +39,8 @@ def build() -> str:
     for column in f.SATISFACTION:
         table[column] = survey[column]
     rows = [[None if pd.isna(v) else int(v) for v in r] for r in table.itertuples(index=False)]
-    explained = sorted(f.variation_explained(jobs).items(), key=lambda x: -x[1])
+    # Rounded, because the last digits differ between computers.
+    explained = sorted(((k, round(v, 4)) for k, v in f.variation_explained(jobs).items()), key=lambda x: -x[1])
     data = {"columns": list(table.columns), "levels": levels, "rows": rows,
             "satisfaction": f.SATISFACTION, "explained": explained}
 
