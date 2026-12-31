@@ -4,7 +4,7 @@ An analysis of 630 data professionals: what is linked to higher pay, whether swi
 
 ![Dashboard: each dot is one person, placed by country and pay range](docs/dashboard.png)
 
-**To explore the dashboard,** download [`docs/index.html`](docs/index.html) and open it in a browser. It's a single file that needs no installation.
+**[Open the live dashboard](https://tsukuyomie.github.io/Occupational-Insights-Profiling/)**
 
 ## Findings
 
