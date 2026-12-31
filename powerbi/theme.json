@@ -1,0 +1,16 @@
+{
+  "name": "Data careers",
+  "dataColors": ["#2E6F8E", "#E3120B", "#B4C9D3", "#121212", "#54616A", "#8FB4C6", "#F2A09D", "#7A8B94"],
+  "background": "#FFFFFF",
+  "foreground": "#121212",
+  "tableAccent": "#E3120B",
+  "good": "#2E6F8E",
+  "neutral": "#B4C9D3",
+  "bad": "#E3120B",
+  "textClasses": {
+    "title": { "fontFace": "Georgia", "fontSize": 14, "color": "#121212" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#121212" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 11, "color": "#121212" },
+    "callout": { "fontFace": "Georgia", "fontSize": 32, "color": "#121212" }
+  }
+}

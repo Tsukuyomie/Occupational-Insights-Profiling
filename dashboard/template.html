@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Building a data career</title>
+<meta name="claude:search" content="An interactive data story about pay, career switching and job satisfaction among 630 data professionals surveyed in June 2022. Readers highlight groups in a dot chart of salaries by country, then filter by country and role to compare pay, difficulty of getting in, satisfaction and priorities. A newspaper-style survey dashboard in white, red and slate.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What 630 data professionals say about pay, switching careers and job satisfaction.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--soft:light-dark(#54616a,#a3b3bc);--panel:light-dark(#e3ecf0,#1a272e);--rule:light-dark(#c5d1d7,#33444d);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6cb0cf);--pale:light-dark(#b4c9d3,#3d5561)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;max-width:20ch}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:20px}
+p{margin:0;max-width:68ch}a{color:inherit}small,.note{font-size:14px;color:var(--soft)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.panel{background:var(--panel)}
+button,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.band{padding-top:0;padding-bottom:28px}.tab{width:48px;height:16px;background:var(--red);margin-bottom:24px}
+header p{font-size:18px;margin-top:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 8px}
+.dots{margin-top:12px}.dots .r{display:grid;grid-template-columns:130px repeat(8,minmax(0,1fr));gap:clamp(3px,.8vw,10px);border-top:1px solid var(--rule);padding:10px 0;align-items:end}
+.dots .r>b{align-self:center;font-weight:600;line-height:1.25}.dots .r>b small{display:block;font-weight:400}
+.dots .c{display:flex;flex-wrap:wrap-reverse;gap:2px;align-content:flex-start}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--pale);transition:background .2s}.dots i.on{background:var(--red)}
+.dots .h{border:0;padding:0;font-size:13px;color:var(--soft)}
+@media(max-width:640px){.dots .r{grid-template-columns:repeat(8,minmax(0,1fr))}.dots .r>b{grid-column:1/-1}.dots .r>b small{display:inline;margin-left:6px}.dots i{width:5px;height:5px}.dots .c{gap:1px}.dots .h>b{display:none}}
+</style>
+<header class="band"><div class="in">
+<div class="tab"></div>
+<h1>Where you live shapes data pay far more than your job title</h1>
+<p>In a June 2022 survey, the average US respondent with a job earned about {{us_pay}} a year. In India it was about {{india_pay}}. Each dot is one of {{working}} working people.</p>
+<div class="pick" role="group" aria-label="Highlight a group" id="pick"></div>
+<p class="note" id="picked" aria-live="polite"></p>
+<div class="dots" id="dots" role="img" aria-label="Number of people in each pay range, by country"></div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,64px)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+.figs b{display:block;font:600 clamp(32px,4vw,46px)/1.1 "Source Serif 4",Georgia,serif;margin-bottom:6px}
+.bars{display:grid;gap:12px;margin-top:20px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.bar u{grid-column:1/-1;height:12px;text-decoration:none;background:linear-gradient(var(--rule),var(--rule)) 0 100%/100% 1px no-repeat}.bar u i{display:block;height:100%;background:var(--slate)}.bar.key u i{background:var(--red)}
+.bar b{font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:760px){.two,.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band panel"><div class="in">
+<div class="two">
+<div><h2>Country explains nearly half of the difference in pay</h2>
+<p style="margin-top:14px">Job title explains about {{r2_role}}. That makes a worldwide "average salary by role" misleading, because it mixes places where pay is very different.</p></div>
+<div><h3>Share of pay differences explained by each factor alone</h3><div class="bars" id="why"></div></div>
+</div>
+<div class="figs">
+<div><b>{{switch_effect}}</b>Pay difference between career switchers and everyone else, with country, role, education, gender and age held equal. The likely range is {{switch_range}}, so there is no sign of a penalty.</div>
+<div><b>{{ds_effect}}</b>Higher pay for data scientists than for data analysts, held equal in the same way. Only {{ds_people}} data scientists answered, so the likely range is wide: {{ds_range}}.</div>
+<div><b>{{masters_effect}}</b>Higher pay with a master's than with a bachelor's, held equal. The likely range is {{masters_range}}. This is a link, not proof that the degree causes it.</div>
+</div>
+</div></section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0 8px;align-items:end}.filters label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:28px}
+.grid>div{border-top:2px solid var(--ink);padding-top:14px}.wide{grid-column:1/-1}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+.rng{display:grid;grid-template-columns:170px minmax(0,1fr) 84px;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.rng span small{display:block}.rng>b{text-align:right;font-variant-numeric:tabular-nums}.rng .t{position:relative;height:28px}
+.rng .t i{position:absolute;top:12px;height:4px;background:var(--pale)}.rng .t em{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--red)}
+.scale{border:0;padding:0;font-size:13px;color:var(--soft)}.scale .t{height:20px}.scale .t span{position:absolute;transform:translateX(-50%)}.scale .t span:first-child{transform:none}.scale .t span:last-child{transform:translateX(-100%)}
+.stack{display:flex;height:34px;gap:2px;margin:4px 0 14px}.stack i{font-style:normal;font-size:13px;font-weight:600;display:grid;place-items:center;overflow:hidden}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:10px 0 14px}.keys i{display:inline-block;width:12px;height:12px;margin-right:6px}
+.few{color:var(--soft);font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.rng{grid-template-columns:minmax(0,1fr) auto}.rng .t{grid-column:1/-1;grid-row:2}.scale>span,.scale>b{display:none}}
+</style>
+<section class="band" id="explore"><div class="in">
+<h2>Explore the answers</h2>
+<div class="filters">
+<label>Country<select id="country"></select></label>
+<label>Role<select id="role"></select></label>
+<button id="reset">Reset</button>
+</div>
+<p class="note" id="count" aria-live="polite"></p>
+<div class="grid">
+<div class="wide"><div class="head"><div><h3>Average yearly pay</h3><small>Working people only. The bar shows the likely range for the true average (95%).</small></div>
+<label class="note">Compare by <select id="by"></select></label></div><div id="pay" style="margin-top:12px"></div></div>
+<div><h3>How hard was it to get into data?</h3><div id="hard"></div></div>
+<div><h3>How happy are people with their job?</h3><small>Average score out of 10, working people</small><div class="bars" id="happy"></div></div>
+<div class="wide"><h3>What matters most in a new job?</h3><small>Working people, grouped by how happy they are with their pay</small><div id="want"></div></div>
+</div>
+</div></section>
+
+<section class="band panel"><div class="in two">
+<div><h2>Read this before quoting a number</h2></div>
+<div style="display:grid;gap:12px">
+<p>The survey was run by a data analytics YouTuber, and people chose to take part. They don't represent every data professional.</p>
+<p>Everyone picked a pay range, not an exact salary. Averages use the middle of each range, and "Over $225k" counts as $225k. A second model that uses the ranges directly gives the same main findings.</p>
+<p>Pay is in US dollars and isn't adjusted for the cost of living. Years of experience weren't asked, so age is the closest stand-in.</p>
+<p>Averages of fewer than 10 people are hidden.</p>
+<p class="note">Data: Alex Freberg (Alex The Analyst), Data Professional Survey, June 2022. Analysis: <a href="https://github.com/Tsukuyomie/Occupational-Insights-Profiling">Tsukuyomie on GitHub</a>.</p>
+</div></div></section>
+
+<script>
+{
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const usd = v => v < 500 ? '$0' : '$' + Math.round(v / 1000) + 'k', pct = v => Math.round(v * 100) + '%';
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const count = (n, one = 'person') => n.toLocaleString('en-US') + ' ' + (n === 1 ? one : 'people');
+const people = D.rows.map(r => Object.fromEntries(D.columns.map((c, i) => [c, D.levels[c] ? D.levels[c][r[i]] ?? null : r[i]])));
+const working = people.filter(p => p.working);
+const HARD = D.levels.difficulty, PRIORITIES = ['Better Salary', 'Remote Work', 'Good Work/Life Balance', 'Good Culture', 'Something else'];
+const NICE = {'Better Salary': 'Better pay', 'Remote Work': 'Remote work', 'Good Work/Life Balance': 'Work-life balance', 'Good Culture': 'Good culture', 'Something else': 'Something else'};
+
+// The dot chart
+const groups = [['Everyone', () => true], ['Data analysts', p => p.role === 'Data Analyst'], ['Data engineers', p => p.role === 'Data Engineer'],
+  ['Data scientists', p => p.role === 'Data Scientist'], ['Career switchers', p => p.switched === 'Yes'], ["Master's degree", p => p.education === 'Masters']];
+const drawDots = chosen => {
+  const [name, test] = groups[chosen];
+  $('pick').innerHTML = groups.map(([n], i) => `<button id="g${i}" aria-pressed="${i === chosen}">${n}</button>`).join('');
+  groups.forEach((_, i) => $('g' + i).onclick = () => { drawDots(i); $('g' + i).focus(); });
+  const on = working.filter(test);
+  $('picked').textContent = `${name}: ${count(on.length)}, ${pct(on.filter(p => p.band === D.levels.band[0]).length / on.length)} of them in the lowest pay range.`;
+  $('dots').innerHTML = D.levels.country.map(c => {
+    const here = working.filter(p => p.country === c), lit = here.filter(test);
+    return `<div class="r"><b>${c}<small>${lit.length ? usd(mean(lit.map(p => p.pay))) + ' average' : 'nobody'}</small></b>` + D.levels.band.map(b => {
+      const cell = here.filter(p => p.band === b).sort((x, y) => test(y) - test(x));
+      return `<div class="c">${cell.map(p => `<i${test(p) ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    }).join('') + '</div>';
+  }).join('') + `<div class="r h"><b></b>${['<$40k', '41-65', '66-85', '86-105', '106-125', '125-150', '150-225', '225+'].map(t => `<span>${t}</span>`).join('')}</div>`;
+};
+
+const bars = (rows, max, show) => rows.map(([name, value, key]) =>
+  `<div class="bar${key ? ' key' : ''}"><span>${name}</span><b>${show(value)}</b><u><i style="width:${Math.max(value / max * 100, .4)}%"></i></u></div>`).join('');
+$('why').innerHTML = bars(D.explained.map(([n, v], i) => [n, v, i === 0]), .5, v => v < .005 ? 'under 1%' : pct(v));
+
+// 95% range for an average, with the correction small groups need
+const range = a => {
+  const n = a.length, m = mean(a), sd = Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (n - 1)), z = 1.959964, v = n - 1;
+  const t = z + (z ** 3 + z) / (4 * v) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * v ** 2);
+  return [m, m - t * sd / Math.sqrt(n), m + t * sd / Math.sqrt(n)];
+};
+const BY = {role: 'Role', country: 'Country', education: 'Education', age: 'Age', switched: 'Career switch', language: 'Favourite language', gender: 'Gender'};
+const TEXT = {switched: {Yes: 'Switched into data', No: 'Did not switch'}, education: {Bachelors: "Bachelor's", Masters: "Master's", Associates: "Associate's"}};
+const fill = (id, options, value) => { $(id).innerHTML = options.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); $(id).value = value; };
+fill('country', [['', 'All countries'], ...D.levels.country.map(c => [c, c])], 'United States');
+fill('role', [['', 'All roles'], ...D.levels.role.map(c => [c, c])], '');
+fill('by', Object.entries(BY), 'role');
+const FEW = 10, few = n => `<span class="few">Too few people to show (${n})</span>`;
+
+const draw = () => {
+  const [c, r, by] = ['country', 'role', 'by'].map(i => $(i).value);
+  const all = people.filter(p => (!c || p.country === c) && (!r || p.role === r)), jobs = all.filter(p => p.working);
+  $('count').textContent = `${count(all.length)} match, ${jobs.length} of them working.`;
+
+  const rows = D.levels[by].map(k => [k, jobs.filter(p => p[by] === k).map(p => p.pay)]).filter(x => x[1].length)
+    .map(([k, a]) => [k, a.length, a.length >= FEW ? range(a) : null]);
+  if (by !== 'age') rows.sort((a, b) => (b[2]?.[0] ?? -1) - (a[2]?.[0] ?? -1));
+  const top = Math.ceil(Math.max(40000, ...rows.filter(x => x[2]).map(x => x[2][2])) / 20000) * 20000, at = v => Math.max(0, Math.min(100, v / top * 100));
+  $('pay').innerHTML = rows.length ? rows.map(([k, n, x]) => `<div class="rng"><span>${TEXT[by]?.[k] ?? k}<small>${count(n)}</small></span>` +
+    (x ? `<div class="t"><i style="left:${at(x[1])}%;width:${at(x[2]) - at(x[1])}%"></i><em style="left:${at(x[0])}%"></em></div><b>${usd(x[0])}</b>` : `<div class="t few">Too few people to show</div><b></b>`) + '</div>').join('') +
+    `<div class="rng scale"><span></span><div class="t">${[0, .25, .5, .75, 1].map(f => `<span style="left:${f * 100}%">${usd(top * f)}</span>`).join('')}</div><b></b></div>` : few(0);
+
+  const shades = ['var(--slate)', 'var(--pale)', 'var(--red)'], parts = [['Easy or very easy', [0, 1]], ['Neither', [2]], ['Difficult or very difficult', [3, 4]]];
+  $('hard').innerHTML = `<div class="keys">${parts.map(([n], i) => `<span><i style="background:${shades[i]}"></i>${n}</span>`).join('')}</div>` +
+    ['Yes', 'No'].map(s => { const g = all.filter(p => p.switched === s);
+      return `<div>${TEXT.switched[s]} <small>${count(g.length)}</small></div>` + (g.length < FEW ? `<p>${few(g.length)}</p>` : `<div class="stack">${parts.map(([n, ks], i) => {
+        const v = g.filter(p => ks.includes(HARD.indexOf(p.difficulty))).length / g.length;
+        return `<i title="${n}: ${pct(v)}" style="width:${v * 100}%;background:${shades[i]};color:${i === 1 ? 'var(--ink)' : 'var(--bg)'}">${v > .07 ? pct(v) : ''}</i>`; }).join('')}</div>`); }).join('');
+
+  const scores = Object.entries(D.satisfaction).map(([k, n]) => [n, jobs.map(p => p[k]).filter(v => v != null)]);
+  $('happy').innerHTML = scores[0][1].length < FEW ? few(jobs.length) : bars(scores.map(([n, a]) => [n, mean(a)]).sort((a, b) => a[1] - b[1]).map((x, i) => [...x, i === 0]), 10, v => v.toFixed(1));
+
+  const tones = ['var(--red)', 'var(--slate)', 'var(--pale)', 'var(--ink)', 'var(--soft)'];
+  $('want').innerHTML = `<div class="keys">${PRIORITIES.map((p, i) => `<span><i style="background:${tones[i]}"></i>${NICE[p]}</span>`).join('')}</div>` +
+    D.levels.happiness.map(h => { const g = jobs.filter(p => p.happiness === h);
+      return `<div>${h} <small>${count(g.length)}</small></div>` + (g.length < FEW ? `<p>${few(g.length)}</p>` : `<div class="stack">${PRIORITIES.map((p, i) => {
+        const v = g.filter(x => x.priority === p).length / g.length;
+        return v ? `<i title="${NICE[p]}: ${pct(v)}" style="width:${v * 100}%;background:${tones[i]};color:${i === 2 ? 'var(--ink)' : 'var(--bg)'}">${v > .06 ? pct(v) : ''}</i>` : ''; }).join('')}</div>`); }).join('');
+};
+for (const i of ['country', 'role', 'by']) $(i).onchange = draw;
+$('reset').onclick = () => { $('country').value = 'United States'; $('role').value = ''; $('by').value = 'role'; draw(); };
+drawDots(0); draw();
+}
+</script>
+</body>
+</html>
